@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Quiz App</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+    font-family:Arial;
+    max-width:700px;
+    margin:40px auto;
+    padding:20px;
+}
+.option{
+    display:block;
+    width:100%;
+    margin:10px 0;
+    padding:12px;
+    cursor:pointer;
+}
+.correct{
+    background:green;
+    color:white;
+}
+.wrong{
+    background:red;
+    color:white;
+}
+#nextBtn{
+    margin-top:20px;
+    padding:10px 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Quiz App</h1>
+
+<div id="quiz"></div>
+
+<script>
+
+const questions = [
+{
+    question:"Capital of India?",
+    options:["Delhi","Mumbai","Chennai","Kolkata"],
+    answer:"Delhi"
+},
+{
+    question:"2 + 2 = ?",
+    options:["3","4","5","6"],
+    answer:"4"
+},
+{
+    question:"Sun rises in?",
+    options:["North","South","East","West"],
+    answer:"East"
+}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion(){
+
+    const q = questions[current];
+
+    document.getElementById("quiz").innerHTML = `
+        <h2>${q.question}</h2>
+
+        ${q.options.map(opt =>
+            `<button class="option"
+             onclick="checkAnswer('${opt}')">${opt}</button>`
+        ).join("")}
+
+        <button id="nextBtn"
+         onclick="nextQuestion()"
+         style="display:none">
+         Next
+        </button>
+    `;
+
+    answered = false;
+}
+
+function checkAnswer(selected){
+
+    if(answered) return;
+
+    answered = true;
+
+    const q = questions[current];
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach(btn => {
+
+        if(btn.innerText === q.answer){
+            btn.classList.add("correct");
+        }
+
+        if(
+            btn.innerText === selected &&
+            selected !== q.answer
+        ){
+            btn.classList.add("wrong");
+        }
+    });
+
+    if(selected === q.answer){
+        score++;
+        confetti();
+    }
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion(){
+
+    current++;
+
+    if(current < questions.length){
+        loadQuestion();
+    }
+    else{
+        document.getElementById("quiz").innerHTML = `
+            <h2>Quiz Completed</h2>
+
+            <p>Total Questions: ${questions.length}</p>
+
+            <p>Correct Answers: ${score}</p>
+
+            <p>Wrong Answers:
+                ${questions.length - score}
+            </p>
+
+            <p>Score:
+                ${Math.round(
+                    score * 100 / questions.length
+                )}%
+            </p>
+        `;
+    }
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
